@@ -1,0 +1,11 @@
+host=localhost
+port=3000
+protocol=http
+username=tiago
+password=123456
+closed_users=5
+closed_rampup=5
+closed_iterations=5
+open_schedule=rate(0/sec) random_arrivals(5 sec) rate(2/sec) random_arrivals(20 sec) rate(2/sec) random_arrivals(5 sec) rate(0/sec)
+closed_enabled=true
+open_enabled=true

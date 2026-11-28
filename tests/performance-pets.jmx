@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Teste de Performance - Pets" enabled="true">
+      <stringProp name="TestPlan.comments">Cargas fechada e aberta para a API de Pets</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variaveis de Usuario" enabled="true">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="protocol" elementType="Argument"><stringProp name="Argument.name">protocol</stringProp><stringProp name="Argument.value">${__P(protocol,http)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="host" elementType="Argument"><stringProp name="Argument.name">host</stringProp><stringProp name="Argument.value">${__P(host,localhost)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="port" elementType="Argument"><stringProp name="Argument.name">port</stringProp><stringProp name="Argument.value">${__P(port,3000)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="username" elementType="Argument"><stringProp name="Argument.name">username</stringProp><stringProp name="Argument.value">${__P(username,tiago)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="password" elementType="Argument"><stringProp name="Argument.name">password</stringProp><stringProp name="Argument.value">${__P(password,123456)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="closed_users" elementType="Argument"><stringProp name="Argument.name">closed_users</stringProp><stringProp name="Argument.value">${__P(closed_users,5)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="closed_rampup" elementType="Argument"><stringProp name="Argument.name">closed_rampup</stringProp><stringProp name="Argument.value">${__P(closed_rampup,5)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="closed_iterations" elementType="Argument"><stringProp name="Argument.name">closed_iterations</stringProp><stringProp name="Argument.value">${__P(closed_iterations,5)}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+          <elementProp name="open_schedule" elementType="Argument"><stringProp name="Argument.name">open_schedule</stringProp><stringProp name="Argument.value">${__P(open_schedule,rate(0/sec) random_arrivals(5 sec) rate(2/sec) random_arrivals(20 sec) rate(2/sec) random_arrivals(5 sec) rate(0/sec))}</stringProp><stringProp name="Argument.metadata">=</stringProp></elementProp>
+        </collectionProp>
+      </elementProp>
+      <stringProp name="TestPlan.user_define_classpath"></stringProp>
+    </TestPlan>
+    <hashTree>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults" enabled="true">
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true"><collectionProp name="Arguments.arguments"/></elementProp>
+        <stringProp name="HTTPSampler.domain">${host}</stringProp>
+        <stringProp name="HTTPSampler.port">${port}</stringProp>
+        <stringProp name="HTTPSampler.protocol">${protocol}</stringProp>
+        <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+        <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+        <stringProp name="HTTPSampler.response_timeout">10000</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager - JSON" enabled="true">
+        <collectionProp name="HeaderManager.headers">
+          <elementProp name="" elementType="Header"><stringProp name="Header.name">Content-Type</stringProp><stringProp name="Header.value">application/json</stringProp></elementProp>
+        </collectionProp>
+      </HeaderManager>
+      <hashTree/>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Closed Model - Pets" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">${closed_iterations}</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${closed_users}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${closed_rampup}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Executar modelo fechado" enabled="true"><stringProp name="IfController.condition">${__P(closed_enabled,true)} == true</stringProp><boolProp name="IfController.evaluateAll">false</boolProp></IfController>
+        <hashTree>
+          <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Login uma vez por usuario" enabled="true"/><hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /login" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">                            <collectionProp name="Arguments.arguments"><elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="HTTPArgument.value">{&quot;username&quot;:&quot;${username}&quot;,&quot;password&quot;:&quot;${password}&quot;}</stringProp><stringProp name="HTTPArgument.contentEncoding">UTF-8</stringProp></elementProp></collectionProp></elementProp>
+              <stringProp name="HTTPSampler.path">/login</stringProp><stringProp name="HTTPSampler.method">POST</stringProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Montar corpo JSON login fechado" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">sampler.getArguments().clear(); sampler.addNonEncodedArgument(&quot;&quot;, &quot;{\&quot;username\&quot;:\&quot;${username}\&quot;,\&quot;password\&quot;:\&quot;${password}\&quot;}&quot;, &quot;&quot;); sampler.setPostBodyRaw(true)</stringProp></JSR223PreProcessor><hashTree/>
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extrair token JWT" enabled="true"><stringProp name="JSONPostProcessor.referenceNames">authToken</stringProp><stringProp name="JSONPostProcessor.jsonPathExpr">$.token</stringProp><stringProp name="JSONPostProcessor.match_numbers">1</stringProp><stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp></JSONPostProcessor><hashTree/>
+              <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Extrair token por JSR223 fechado" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">def json=new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString()); vars.put(&quot;authToken&quot;, json.token.toString())</stringProp></JSR223PostProcessor><hashTree/>
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar login HTTP 200" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="49586">200</stringProp></collectionProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp><intProp name="Assertion.scope">0</intProp></ResponseAssertion><hashTree/>
+              <JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Validar token presente" enabled="true"><stringProp name="JSON_PATH">$.token</stringProp><stringProp name="EXPECTED_VALUE">.+</stringProp><boolProp name="JSONVALIDATION">true</boolProp><boolProp name="EXPECT_NULL">false</boolProp><boolProp name="INVERT">false</boolProp><boolProp name="ISREGEX">true</boolProp></JSONPathAssertion><hashTree/>
+            </hashTree>
+          </hashTree>
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Executar Pets com token" enabled="true"><stringProp name="IfController.condition">true</stringProp><boolProp name="IfController.evaluateAll">false</boolProp></IfController>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization JWT" enabled="true"><collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">Bearer ${authToken}</stringProp></elementProp></collectionProp></HeaderManager><hashTree/>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /pets" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp><elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"><elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="HTTPArgument.value">{&quot;name&quot;:&quot;Pet-${__UUID()}&quot;,&quot;type&quot;:&quot;Cão&quot;}</stringProp></elementProp></collectionProp></elementProp>
+              <stringProp name="HTTPSampler.path">/pets</stringProp><stringProp name="HTTPSampler.method">POST</stringProp>
+            </HTTPSamplerProxy><hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Montar corpo JSON pet fechado" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">def petName=&quot;Pet-&quot;+java.util.UUID.randomUUID().toString(); sampler.getArguments().clear(); sampler.addNonEncodedArgument(&quot;&quot;, &quot;{\&quot;name\&quot;:\&quot;&quot;+petName+&quot;\&quot;,\&quot;type\&quot;:\&quot;Cão\&quot;}&quot;, &quot;&quot;); sampler.setPostBodyRaw(true); def hm=sampler.getHeaderManager(); if(hm==null){hm=new org.apache.jmeter.protocol.http.control.HeaderManager(); sampler.setHeaderManager(hm)}; hm.removeHeaderNamed(&quot;Authorization&quot;); hm.add(new org.apache.jmeter.protocol.http.control.Header(&quot;Authorization&quot;, &quot;Bearer &quot;+vars.get(&quot;authToken&quot;)))</stringProp></JSR223PreProcessor><hashTree/>
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar cadastro HTTP 201" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="50548">201</stringProp></collectionProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp></ResponseAssertion><hashTree/>
+              <JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Validar estrutura do pet" enabled="true"><stringProp name="JSON_PATH">$.name</stringProp><stringProp name="EXPECTED_VALUE">.+</stringProp><boolProp name="JSONVALIDATION">true</boolProp><boolProp name="EXPECT_NULL">false</boolProp><boolProp name="INVERT">false</boolProp><boolProp name="ISREGEX">true</boolProp></JSONPathAssertion><hashTree/>
+            </hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET /pets" enabled="true"><elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp><stringProp name="HTTPSampler.path">/pets</stringProp><stringProp name="HTTPSampler.method">GET</stringProp></HTTPSamplerProxy><hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Configurar Authorization fechado" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">def hm=sampler.getHeaderManager(); if(hm==null){hm=new org.apache.jmeter.protocol.http.control.HeaderManager(); sampler.setHeaderManager(hm)}; hm.removeHeaderNamed(&quot;Authorization&quot;); hm.add(new org.apache.jmeter.protocol.http.control.Header(&quot;Authorization&quot;, &quot;Bearer &quot;+vars.get(&quot;authToken&quot;)))</stringProp></JSR223PreProcessor><hashTree/>
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar consulta HTTP 200" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="49586">200</stringProp></collectionProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp></ResponseAssertion><hashTree/>
+              <JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Validar lista JSON" enabled="true"><stringProp name="JSON_PATH">$</stringProp><stringProp name="EXPECTED_VALUE">\[.*\]</stringProp><boolProp name="JSONVALIDATION">true</boolProp><boolProp name="EXPECT_NULL">false</boolProp><boolProp name="INVERT">false</boolProp><boolProp name="ISREGEX">true</boolProp></JSONPathAssertion><hashTree/>
+            </hashTree>
+            <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Think time" enabled="true"><stringProp name="ConstantTimer.delay">500</stringProp><stringProp name="RandomTimer.range">500</stringProp></UniformRandomTimer><hashTree/>
+          </hashTree>
+        </hashTree>
+      </hashTree>
+      <OpenModelThreadGroup guiclass="OpenModelThreadGroupGui" testclass="org.apache.jmeter.threads.openmodel.OpenModelThreadGroup" testname="Open Model - Pets" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <stringProp name="OpenModelThreadGroup.schedule">rate(0/sec) random_arrivals(5 sec) rate(${__P(open_rate,2)}/sec) random_arrivals(20 sec) rate(${__P(open_rate,2)}/sec) random_arrivals(5 sec) rate(0/sec)</stringProp>
+        <stringProp name="OpenModelThreadGroup.randomSeed">123456789</stringProp>
+      </OpenModelThreadGroup>
+      <hashTree>
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Executar modelo aberto" enabled="true">
+          <stringProp name="IfController.condition">${__P(open_enabled,true)} == true</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="OPEN POST /login" enabled="true">
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="HTTPArgument.value">{&quot;username&quot;:&quot;${username}&quot;,&quot;password&quot;:&quot;${password}&quot;}</stringProp><stringProp name="HTTPArgument.contentEncoding">UTF-8</stringProp></elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.path">/login</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Montar corpo JSON login aberto" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">sampler.getArguments().clear(); sampler.addNonEncodedArgument(&quot;&quot;, &quot;{\&quot;username\&quot;:\&quot;${username}\&quot;,\&quot;password\&quot;:\&quot;${password}\&quot;}&quot;, &quot;&quot;); sampler.setPostBodyRaw(true)</stringProp></JSR223PreProcessor><hashTree/>
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extrair token JWT aberto" enabled="true"><stringProp name="JSONPostProcessor.referenceNames">authTokenOpen</stringProp><stringProp name="JSONPostProcessor.jsonPathExpr">$.token</stringProp><stringProp name="JSONPostProcessor.match_numbers">1</stringProp><stringProp name="JSONPostProcessor.defaultValues">NOT_FOUND</stringProp></JSONPostProcessor><hashTree/>
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Extrair token por JSR223 aberto" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">def json=new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString()); vars.put(&quot;authTokenOpen&quot;, json.token.toString())</stringProp></JSR223PostProcessor><hashTree/>
+            <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar login aberto HTTP 200" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="49586">200</stringProp></collectionProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp></ResponseAssertion><hashTree/>
+            <JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Validar token aberto" enabled="true"><stringProp name="JSON_PATH">$.token</stringProp><stringProp name="EXPECTED_VALUE">.+</stringProp><boolProp name="JSONVALIDATION">true</boolProp><boolProp name="EXPECT_NULL">false</boolProp><boolProp name="INVERT">false</boolProp><boolProp name="ISREGEX">true</boolProp></JSONPathAssertion><hashTree/>
+          </hashTree>
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="Executar Pets aberto com token" enabled="true">
+            <stringProp name="IfController.condition">true</stringProp>
+            <boolProp name="IfController.evaluateAll">false</boolProp>
+          </IfController>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization JWT aberto" enabled="true"><collectionProp name="HeaderManager.headers"><elementProp name="" elementType="Header"><stringProp name="Header.name">Authorization</stringProp><stringProp name="Header.value">Bearer ${authTokenOpen}</stringProp></elementProp></collectionProp></HeaderManager><hashTree/>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="OPEN POST /pets" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"><elementProp name="" elementType="HTTPArgument"><boolProp name="HTTPArgument.always_encode">false</boolProp><stringProp name="HTTPArgument.value">{&quot;name&quot;:&quot;Open-Pet-${__UUID()}&quot;,&quot;type&quot;:&quot;Cão&quot;}</stringProp></elementProp></collectionProp></elementProp>
+              <stringProp name="HTTPSampler.path">/pets</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Montar corpo JSON pet aberto" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">def petName=&quot;Open-Pet-&quot;+java.util.UUID.randomUUID().toString(); sampler.getArguments().clear(); sampler.addNonEncodedArgument(&quot;&quot;, &quot;{\&quot;name\&quot;:\&quot;&quot;+petName+&quot;\&quot;,\&quot;type\&quot;:\&quot;Cão\&quot;}&quot;, &quot;&quot;); sampler.setPostBodyRaw(true); def hm=sampler.getHeaderManager(); if(hm==null){hm=new org.apache.jmeter.protocol.http.control.HeaderManager(); sampler.setHeaderManager(hm)}; hm.removeHeaderNamed(&quot;Authorization&quot;); hm.add(new org.apache.jmeter.protocol.http.control.Header(&quot;Authorization&quot;, &quot;Bearer &quot;+vars.get(&quot;authTokenOpen&quot;)))</stringProp></JSR223PreProcessor><hashTree/>
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar cadastro aberto HTTP 201" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="50548">201</stringProp></collectionProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp></ResponseAssertion><hashTree/>
+              <JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Validar pet aberto" enabled="true"><stringProp name="JSON_PATH">$.name</stringProp><stringProp name="EXPECTED_VALUE">.+</stringProp><boolProp name="JSONVALIDATION">true</boolProp><boolProp name="EXPECT_NULL">false</boolProp><boolProp name="INVERT">false</boolProp><boolProp name="ISREGEX">true</boolProp></JSONPathAssertion><hashTree/>
+            </hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="OPEN GET /pets" enabled="true"><elementProp name="HTTPsampler.Arguments" elementType="Arguments"><collectionProp name="Arguments.arguments"/></elementProp><stringProp name="HTTPSampler.path">/pets</stringProp><stringProp name="HTTPSampler.method">GET</stringProp></HTTPSamplerProxy>
+            <hashTree>
+              <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Configurar Authorization aberto" enabled="true"><stringProp name="scriptLanguage">groovy</stringProp><stringProp name="script">def hm=sampler.getHeaderManager(); if(hm==null){hm=new org.apache.jmeter.protocol.http.control.HeaderManager(); sampler.setHeaderManager(hm)}; hm.removeHeaderNamed(&quot;Authorization&quot;); hm.add(new org.apache.jmeter.protocol.http.control.Header(&quot;Authorization&quot;, &quot;Bearer &quot;+vars.get(&quot;authTokenOpen&quot;)))</stringProp></JSR223PreProcessor><hashTree/>
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Validar consulta aberta HTTP 200" enabled="true"><collectionProp name="Asserion.test_strings"><stringProp name="49586">200</stringProp></collectionProp><stringProp name="Assertion.test_field">Assertion.response_code</stringProp></ResponseAssertion><hashTree/>
+              <JSONPathAssertion guiclass="JSONPathAssertionGui" testclass="JSONPathAssertion" testname="Validar lista aberta JSON" enabled="true"><stringProp name="JSON_PATH">$</stringProp><stringProp name="EXPECTED_VALUE">\[.*\]</stringProp><boolProp name="JSONVALIDATION">true</boolProp><boolProp name="EXPECT_NULL">false</boolProp><boolProp name="INVERT">false</boolProp><boolProp name="ISREGEX">true</boolProp></JSONPathAssertion><hashTree/>
+            </hashTree>
+            <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="Think time aberto" enabled="true"><stringProp name="ConstantTimer.delay">500</stringProp><stringProp name="RandomTimer.range">500</stringProp></UniformRandomTimer><hashTree/>
+          </hashTree>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

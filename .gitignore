@@ -1,0 +1,10 @@
+api-de-pets/
+node_modules/
+config/local.properties
+*.log
+jmeter.log
+*.tmp
+.DS_Store
+Thumbs.db
+results/*
+!results/.gitkeep
